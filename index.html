@@ -1,0 +1,1721 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Indian Rummy (Paplu)</title>
+<style>
+:root{--felt:#1f5f3f;--felt2:#153f2a;--ink:#1b1b1b;--panel:#f6f4ee;--line:#d8d3c4;--accent:#c9922e;--red:#c0262d;--cw:58px;--ch:84px;}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#2a2a2a;color:var(--ink);-webkit-text-size-adjust:100%;touch-action:manipulation}
+button,select{font:inherit;touch-action:manipulation}
+button{border:1px solid #888;background:#fff;border-radius:10px;padding:9px 14px;min-height:44px;cursor:pointer;font-weight:600}
+button:active:not(:disabled){background:#f1e6cf}
+@media (hover:hover){button:hover:not(:disabled){background:#f1e6cf}}
+button:disabled{opacity:.38;cursor:default}
+button.primary{background:var(--accent);border-color:#9a6d1c;color:#fff}
+button.danger{background:#a8323a;border-color:#7d222a;color:#fff}
+button.small{min-height:40px;padding:6px 10px;font-size:14px}
+header{display:flex;align-items:center;gap:8px;padding:8px 12px;background:#141414;color:#eee;flex-wrap:wrap}
+header h1{font-size:19px;margin:0 10px 0 0;letter-spacing:.4px}
+header .sp{flex:1}
+header button{min-height:40px;padding:6px 12px}
+#wrap{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:10px;padding:10px}
+#table{position:relative;background:radial-gradient(ellipse at center,var(--felt) 0%,var(--felt2) 100%);border-radius:16px;box-shadow:inset 0 0 40px rgba(0,0,0,.35);padding:10px;display:flex;flex-direction:column;gap:8px;min-height:560px}
+#opps{display:flex;justify-content:space-around;gap:8px;flex-wrap:wrap}
+.opp{color:#fff;text-align:center;font-size:14px;padding:6px 10px;border-radius:12px;background:rgba(0,0,0,.18);min-width:110px}
+.opp .nm{font-weight:700}
+.opp.turn{box-shadow:0 0 0 3px #ffd76a}
+.opp .st{font-size:12px;opacity:.9;min-height:16px}
+.opp .backs{margin-top:4px}
+.backs{display:flex;justify-content:center}
+.back{width:22px;height:32px;border-radius:4px;background:repeating-linear-gradient(45deg,#7a1f2b 0 4px,#93303d 4px 8px);border:1.5px solid #fff;margin-left:-10px}
+.backs .back:first-child{margin-left:0}
+#mid{display:flex;justify-content:center;align-items:flex-start;gap:22px;flex-wrap:wrap;padding:6px 0}
+.pile{display:flex;flex-direction:column;align-items:center;gap:4px;color:#fff;font-size:13px;min-width:76px}
+.pile .lbl{font-weight:600;text-shadow:0 1px 2px #000}
+.pile .sub{font-size:11px;opacity:.85;min-height:14px;max-width:120px;text-align:center;line-height:1.25}
+.pile{max-width:130px}
+.slot{width:var(--cw);height:var(--ch);border-radius:8px;border:2px dashed rgba(255,255,255,.5);display:flex;align-items:center;justify-content:center;position:relative}
+.slot.tap{cursor:pointer}
+.slot.tap:active{border-color:#ffd76a}
+.slot.canDraw{border-color:#ffd76a;box-shadow:0 0 12px rgba(255,215,106,.6)}
+#msg{color:#fff;text-align:center;font-size:15px;min-height:24px;text-shadow:0 1px 2px #000;padding:0 6px}
+#msg b{color:#ffd76a}
+#actions{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
+#tools{display:flex;justify-content:center;gap:6px;flex-wrap:wrap}
+#tools button{background:#f6f4ee}
+#handWrap{background:rgba(0,0,0,.22);border-radius:12px;padding:8px 6px 6px}
+#handTop{display:flex;justify-content:space-between;color:#fff;font-size:13px;padding:0 6px 4px;gap:8px;flex-wrap:wrap}
+#groups{display:flex;flex-wrap:wrap;gap:10px 14px;justify-content:center;align-items:flex-start;min-height:calc(var(--ch) + 30px)}
+.grp{display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px 5px 3px;border-radius:10px;background:rgba(255,255,255,.07);border:2px solid transparent}
+.grp.sel-target{border-color:rgba(255,215,106,.5)}
+.grp .cards{display:flex}
+.grp .cards .card{margin-left:calc(var(--cw) * -0.36)}
+.grp .cards .card:first-child{margin-left:0}
+.grp.spread .cards .card{margin-left:2px}
+.tag{font-size:11px;font-weight:700;border-radius:6px;padding:2px 6px;background:#ddd;color:#222;white-space:nowrap;min-height:18px}
+.tag.pure{background:#3fbf6a;color:#062}
+.tag.seq{background:#7cc4ff;color:#023}
+.tag.set{background:#d9b3ff;color:#302}
+.tag.invalid{background:#ff8a80;color:#400}
+.tag.loose{background:#e8e4d8;color:#555}
+.card{touch-action:none;width:var(--cw);height:var(--ch);border-radius:7px;background:#fff;color:#111;border:1px solid #888;box-shadow:0 2px 4px rgba(0,0,0,.35);position:relative;user-select:none;-webkit-user-select:none;font-weight:700;flex:none;transition:transform .1s}
+.card .tl{position:absolute;top:3px;left:5px;font-size:calc(var(--cw)*.29);line-height:1}
+.card .ts{position:absolute;top:calc(var(--cw)*.33);left:5px;font-size:calc(var(--cw)*.25);line-height:1}
+.card .mid{position:absolute;top:0;right:0;bottom:0;left:0;display:flex;align-items:center;justify-content:center;font-size:calc(var(--cw)*.55);padding-top:10px}
+.card.red{color:var(--red)}
+.card.pj{background:#fdf3d8;color:#7a4d00}
+.card.pj .mid{font-size:calc(var(--cw)*.26)}
+.card.wild::after{content:'JOKER';position:absolute;bottom:2px;left:0;right:0;text-align:center;font-size:9px;color:#a86d00;font-weight:800;letter-spacing:.5px}
+.card.sel{transform:translateY(-12px);box-shadow:0 0 0 3px #ffd76a,0 4px 8px rgba(0,0,0,.4)}
+.card.backcard{background:repeating-linear-gradient(45deg,#7a1f2b 0 5px,#93303d 5px 10px);border:2px solid #fff}
+.card.drawn{outline:3px solid #7cc4ff}
+.card.ghost{opacity:.35}
+#handHint{color:#ddd;font-size:12px;text-align:center;padding-top:4px}
+aside{display:flex;flex-direction:column;gap:10px;min-width:0}
+.panel{background:var(--panel);border-radius:12px;padding:10px 12px;border:1px solid var(--line)}
+.panel h2{font-size:13px;text-transform:uppercase;letter-spacing:.8px;color:#6b6555;margin:0 0 8px;display:flex;justify-content:space-between;align-items:center}
+.panel h2 button{min-height:32px;padding:2px 8px;font-size:12px}
+table.sb{width:100%;border-collapse:collapse;font-size:13px}
+table.sb th,table.sb td{padding:4px 5px;text-align:center;border-bottom:1px solid var(--line)}
+table.sb th{font-size:12px;color:#555}
+table.sb td.you{font-weight:700}
+table.sb tr.tot td{font-weight:700;background:#fff}
+table.sb .out{color:#a33;text-decoration:line-through}
+#log{max-height:260px;overflow:auto;font-size:12.5px;line-height:1.4;background:#fff;border:1px solid var(--line);border-radius:8px;padding:6px 8px;-webkit-overflow-scrolling:touch}
+#log div{padding:1px 0;border-bottom:1px dotted #eee}
+#log div.deal{font-weight:700;color:#6b4a10}
+dialog{display:none}dialog[open],dialog.dlgOpen{display:block}dialog{border:none;border-radius:14px;padding:0;max-width:560px;width:calc(100% - 24px);max-height:88vh;box-shadow:0 10px 40px rgba(0,0,0,.5)}
+dialog::backdrop{background:rgba(0,0,0,.55)}
+.dlg{padding:16px 18px;overflow:auto;max-height:88vh}
+.dlg h2{margin:0 0 10px}
+.dlg .row{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:14px}
+.dlg label,.box label{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid #eee}
+.dlg select, .box select{max-width:62%;font-size:16px;padding:6px;min-height:40px;border-radius:8px}
+.dlg p,.dlg li{line-height:1.45}
+.pcount{display:flex;gap:10px;justify-content:center;margin:14px 0;flex-wrap:wrap}
+.pcount button{width:64px;height:64px;font-size:26px;border-radius:14px}
+.pcount button.on{background:var(--accent);color:#fff;border-color:#9a6d1c}
+#startOv{position:fixed;top:0;right:0;bottom:0;left:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;z-index:20;padding:12px}
+#startOv .box{background:var(--panel);border-radius:16px;padding:20px;max-width:520px;width:100%;max-height:92vh;overflow:auto}
+.hidden{display:none!important}
+#resBody table{width:100%;border-collapse:collapse;font-size:14px}
+#resBody td,#resBody th{padding:5px;border-bottom:1px solid #eee;text-align:center}
+.mini{display:flex;flex-wrap:wrap;gap:4px;justify-content:center}
+.mini .card{--cw:34px;--ch:48px;font-size:10px}
+#toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:#222;color:#fff;padding:10px 16px;border-radius:10px;z-index:40;max-width:90%;display:none}
+#dragGhost{position:fixed;pointer-events:none;z-index:50;opacity:.85;display:none}
+.dropmark{box-shadow:inset 3px 0 0 #ffd76a}
+/* tablets / iPad */
+@media (max-width:1100px){#wrap{grid-template-columns:minmax(0,1fr) 270px}}
+@media (max-width:900px){
+ #wrap{grid-template-columns:1fr}
+ aside{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+}
+@media (max-width:600px){aside{grid-template-columns:1fr}}
+@media (max-width:820px){header{flex-wrap:nowrap;gap:6px;padding:6px 8px}header h1{font-size:16px;margin-right:4px;white-space:nowrap}header h1 span{display:none}header #hdrInfo{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}header button{padding:6px 9px;font-size:14px;white-space:nowrap}}
+@media (orientation:portrait) and (max-width:900px){:root{--cw:52px;--ch:76px}}
+@media (max-height:820px) and (orientation:landscape){:root{--cw:54px;--ch:76px}#table{min-height:0}}
+#banner{display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;background:#fff6dc;color:#3a2a00;border:2px solid #e0b44a;border-radius:12px;padding:10px 14px;margin:2px auto;max-width:760px;box-shadow:0 3px 10px rgba(0,0,0,.35)}
+#banner.hidden{display:none}
+#banner .btext{font-size:18px;font-weight:600;text-align:center}
+#banner .bwho{font-weight:800;color:#8a5a00}
+.nextbtn{font-size:20px;min-height:54px;min-width:130px;padding:10px 26px;border-radius:12px}
+.opp.turn{box-shadow:0 0 0 4px #ffd76a,0 0 18px rgba(255,215,106,.8);background:rgba(255,215,106,.25)}
+.opp.acted{outline:2px dashed rgba(207,230,255,.9)}
+.opp.elim{opacity:.45;text-decoration:line-through}
+.opp .sc{font-size:12px;opacity:.9}
+#handWrap.turn{box-shadow:0 0 0 4px #ffd76a inset}
+.slot.lastDisc .card{outline:3px solid #7cc4ff}
+#turnChip{display:inline-block;margin-left:6px;background:#ffd76a;color:#3a2a00;border-radius:8px;padding:1px 7px;font-size:11px;font-weight:800;text-decoration:none}
+/* fallback modal */
+.dlgFallback{position:fixed;top:50%;left:50%;-webkit-transform:translate(-50%,-50%);transform:translate(-50%,-50%);z-index:60;background:#fff;color:#1b1b1b;max-height:88vh;overflow:auto}
+.dlgBack{position:fixed;top:0;right:0;bottom:0;left:0;background:rgba(0,0,0,.55);z-index:55}
+#errBox{position:fixed;left:8px;right:8px;bottom:8px;z-index:99;background:#a8323a;color:#fff;padding:10px 12px;border-radius:10px;font:13px/1.4 monospace;white-space:pre-wrap;max-height:40vh;overflow:auto}
+#noJs{background:#fff3cd;color:#5a3b00;padding:10px 12px;font-size:15px;text-align:center;border-bottom:2px solid #e0b44a}
+</style>
+</head>
+<body>
+<header>
+  <h1>Indian Rummy <span style="font-weight:400;font-size:14px;opacity:.8">(13 cards)</span></h1>
+  <span id="hdrInfo" style="font-size:13px;opacity:.85"></span>
+  <span class="sp"></span>
+  <button id="btnNew">New game</button>
+  <button id="btnSettings">Settings</button>
+  <button id="btnHelp">How to play</button>
+</header>
+<div id="wrap">
+  <div id="table">
+    <div id="opps"></div>
+    <div id="mid">
+      <div class="pile"><div class="slot tap" id="stockSlot" role="button" aria-label="Draw from stock"></div><div class="lbl">Stock</div><div class="sub" id="stockN"></div></div>
+      <div class="pile"><div class="slot tap" id="discSlot" role="button" aria-label="Pick up discard"></div><div class="lbl">Discard pile</div><div class="sub" id="discN"></div></div>
+      <div class="pile"><div class="slot" id="jokerSlot"></div><div class="lbl" id="jokerLbl">Wild joker</div><div class="sub" id="jokerSub"></div></div>
+    </div>
+    <div id="msg"></div>
+    <div id="banner" class="hidden"></div>
+    <div id="actions"></div>
+    <div id="handWrap">
+      <div id="handTop"><span id="handInfo"></span><span id="selInfo"></span></div>
+      <div id="groups"></div>
+      <div id="handHint">Tap cards to select them. Tap a card again to unselect.</div>
+    </div>
+    <div id="tools"></div>
+  </div>
+  <aside>
+    <div class="panel"><h2>Scoreboard <span id="modeLbl"></span></h2><div id="score"></div></div>
+    <div class="panel"><h2>Log</h2><div id="log"></div></div>
+  </aside>
+</div>
+
+<div id="startOv">
+  <div class="box">
+    <h2 style="margin-top:0">Indian Rummy</h2>
+    <p>How many players? You play against computer players.</p>
+    <div class="pcount" id="pcount"></div>
+    <div id="startOpts"></div>
+    <div class="row" style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px"><button id="startHelp">How to play</button><button class="primary" id="startGo">Start game</button></div>
+  </div>
+</div>
+
+<dialog id="setDlg"><div class="dlg"><h2>Settings</h2><div id="setBody"></div>
+<div class="row"><button id="setCancel">Cancel</button><button class="primary" id="setApply">Apply &amp; start new game</button></div></div></dialog>
+
+<dialog id="helpDlg"><div class="dlg" id="helpBody"></div></dialog>
+<dialog id="resDlg"><div class="dlg" id="resBody"></div></dialog>
+<dialog id="confDlg"><div class="dlg" id="confBody"></div></dialog>
+<noscript><div id="noJs">This page is showing without its program running, so the buttons will not respond. If you opened it from the Files app or as an attachment preview, open it in Safari instead (for example from a web link).</div></noscript>
+<div id="toast"></div>
+<div id="dragGhost"></div>
+<script>
+window.__errs = [];
+window.__showErr = function (msg) {
+  try {
+    window.__errs.push(String(msg));
+    var b = document.getElementById('errBox');
+    if (!b) { b = document.createElement('div'); b.id = 'errBox'; (document.body || document.documentElement).appendChild(b); }
+    b.textContent = 'Something went wrong: ' + window.__errs.join(' | ');
+  } catch (e) {}
+};
+window.onerror = function (msg, src, line) { window.__showErr(msg + (line ? ' (line ' + line + ')' : '')); return false; };
+if (!Element.prototype.closest) { Element.prototype.closest = function (sel) { var el = this; while (el && el.nodeType === 1) { var m = el.matches || el.webkitMatchesSelector || el.msMatchesSelector; if (m && m.call(el, sel)) return el; el = el.parentElement || el.parentNode; } return null; }; }
+if (!Math.hypot) { Math.hypot = function () { var s = 0; for (var i = 0; i < arguments.length; i++) s += arguments[i] * arguments[i]; return Math.sqrt(s); }; }
+if (window.NodeList && !NodeList.prototype.forEach) { NodeList.prototype.forEach = Array.prototype.forEach; }
+if (!Array.prototype.flat) { Array.prototype.flat = function (d) { d = d === undefined ? 1 : d; var out = []; (function f(a, n) { for (var i = 0; i < a.length; i++) { if (Object.prototype.toString.call(a[i]) === '[object Array]' && n > 0) f(a[i], n - 1); else out.push(a[i]); } })(this, d); return out; }; }
+(function () {
+  var P = window.HTMLDialogElement && HTMLDialogElement.prototype;
+  if (P && P.showModal) return;
+  function open(d) { if (d.hasAttribute('open')) return; d.setAttribute('open', ''); d.classList.add('dlgOpen');
+    var back = document.createElement('div'); back.className = 'dlgBack'; back.setAttribute('data-for', d.id); document.body.appendChild(back); d.classList.add('dlgFallback'); }
+  function close(d) { if (!d.hasAttribute('open')) return; d.removeAttribute('open'); d.classList.remove('dlgOpen'); d.classList.remove('dlgFallback');
+    var backs = document.querySelectorAll('.dlgBack'); for (var i = 0; i < backs.length; i++) if (backs[i].getAttribute('data-for') === d.id) backs[i].parentNode.removeChild(backs[i]); }
+  var ds = document.getElementsByTagName('dialog');
+  for (var i = 0; i < ds.length; i++) { ds[i].showModal = function () { open(this); }; ds[i].show = function () { open(this); }; ds[i].close = function () { close(this); }; }
+})();
+</script>
+<script>
+try {
+/*ENGINE-START*/
+/* 13-card Indian Rummy (Paplu) engine: cards, melds, scoring, deal flow, bots. */
+const Rummy = (function () {
+  'use strict';
+  const SUITS = ['S', 'H', 'D', 'C'];
+  const SUIT_SYM = { S: '\u2660', H: '\u2665', D: '\u2666', C: '\u2663' };
+  const RANKS = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
+  const BOT_NAMES = ['Asha', 'Bala', 'Chitra', 'Dev'];
+
+  function rng(seed) {
+    let a = seed >>> 0;
+    return function () {
+      a |= 0; a = (a + 0x6D2B79F5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  function defaultConfig() {
+    return { players: 2, decks: 'auto', jokersPerDeck: 2, jokerMode: 'open', mode: 'elimination', maxScore: 1000, firstDrop: 20, middleDrop: 40, wrongShow: 80, maxPoints: 80 };
+  }
+  function decksFor(cfg) { return cfg.decks === 'auto' || !cfg.decks ? (cfg.players === 2 ? 1 : 2) : +cfg.decks; }
+  function poolLimit(cfg) {
+    if (cfg.mode === 'points') return 0;
+    if (cfg.mode === 'pool101') return 101;
+    if (cfg.mode === 'pool201') return 201;
+    const m = +cfg.maxScore || 1000;
+    return Math.max(100, m);
+  }
+  // Elimination: a player is out once their total is MORE than the max score.
+
+  // ---------- cards ----------
+  function makeDeck(cfg) {
+    const cards = []; const nd = decksFor(cfg);
+    for (let d = 0; d < nd; d++) {
+      for (const s of SUITS) for (let r = 1; r <= 13; r++) cards.push({ id: cards.length, r, s, pj: false });
+      for (let j = 0; j < (cfg.jokersPerDeck == null ? 2 : cfg.jokersPerDeck); j++) cards.push({ id: cards.length, r: 0, s: 'J', pj: true });
+    }
+    return cards;
+  }
+  function shuffle(a, rnd) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+  function cardName(c) { return c.pj ? 'Joker' : RANKS[c.r - 1] + SUIT_SYM[c.s]; }
+  function isJoker(c, wild) { return c.pj || c.r === wild; }
+  function basePoints(c) { if (c.pj) return 0; if (c.r === 1 || c.r >= 11) return 10; return c.r; }
+  function points(c, wild) { return isJoker(c, wild) ? 0 : basePoints(c); }
+  function handPoints(cards, wild) { return cards.reduce((t, c) => t + points(c, wild), 0); }
+  function sortCards(cards) {
+    const so = { S: 0, H: 1, C: 2, D: 3, J: 4 };
+    return cards.slice().sort((a, b) => (so[a.s] - so[b.s]) || (a.r - b.r) || (a.id - b.id));
+  }
+  function sortByRank(cards) { return cards.slice().sort((a, b) => (a.pj - b.pj) || (a.r - b.r) || a.s.localeCompare(b.s)); }
+
+  // ---------- meld checks ----------
+  // Pure sequence: 3+ cards of one suit, consecutive, ace low or high, no printed joker, no duplicates.
+  function isPureSeq(cs) {
+    if (cs.length < 3) return false;
+    const s = cs[0].s;
+    for (const c of cs) if (c.pj || c.s !== s) return false;
+    const rs = cs.map((c) => c.r);
+    if (new Set(rs).size !== rs.length) return false;
+    const chk = (arr) => { const a = arr.slice().sort((x, y) => x - y); return a[a.length - 1] - a[0] === a.length - 1; };
+    if (chk(rs)) return true;
+    if (rs.includes(1)) return chk(rs.map((r) => (r === 1 ? 14 : r)));
+    return false;
+  }
+  // Impure sequence: like a sequence but jokers (printed, or cards of the wild rank) may fill gaps.
+  function isSeq(cs, wild) {
+    if (cs.length < 3) return false;
+    const nat = [], jok = [];
+    for (const c of cs) (isJoker(c, wild) ? jok : nat).push(c);
+    if (!nat.length) return true; // all jokers
+    const s = nat[0].s;
+    for (const c of nat) if (c.s !== s) return false;
+    const rs = nat.map((c) => c.r);
+    if (new Set(rs).size !== rs.length) return false;
+    const n = cs.length;
+    const chk = (arr) => {
+      const a = arr.slice().sort((x, y) => x - y);
+      if (a[a.length - 1] - a[0] + 1 > n) return false;
+      // window must fit inside the allowed range
+      const lo = Math.max(1, a[a.length - 1] - n + 1), hi = Math.min(a[0], 14 - n + 1);
+      return lo <= hi;
+    };
+    if (chk(rs)) return true;
+    if (rs.includes(1)) return chk(rs.map((r) => (r === 1 ? 14 : r)));
+    return false;
+  }
+  // Set: 3 or 4 cards of the same rank, different suits; jokers fill in.
+  function isSet(cs, wild) {
+    if (cs.length < 3 || cs.length > 4) return false;
+    const nat = cs.filter((c) => !isJoker(c, wild));
+    if (!nat.length) return true;
+    const r = nat[0].r;
+    for (const c of nat) if (c.r !== r) return false;
+    return new Set(nat.map((c) => c.s)).size === nat.length;
+  }
+  function meldType(cs, wild) {
+    if (isPureSeq(cs)) return 'pure';
+    if (isSeq(cs, wild)) return 'seq';
+    if (isSet(cs, wild)) return 'set';
+    return null;
+  }
+  const MELD_LABEL = { pure: 'Pure sequence', seq: 'Sequence', set: 'Set' };
+
+  // Validate a declaration arrangement: array of groups covering exactly 13 cards.
+  function validateGroups(groups, wild) {
+    const n = groups.reduce((t, g) => t + g.length, 0);
+    const types = groups.map((g) => meldType(g, wild));
+    const pure = types.filter((t) => t === 'pure').length;
+    const seqs = types.filter((t) => t === 'pure' || t === 'seq').length;
+    const bad = types.filter((t) => !t).length;
+    const small = groups.filter((g) => g.length < 3).length;
+    let reason = '';
+    if (n !== 13) reason = `You must arrange all 13 cards (you have ${n}).`;
+    else if (small) reason = 'Every group needs at least 3 cards.';
+    else if (bad) reason = `${bad} group${bad > 1 ? 's are' : ' is'} not a valid sequence or set.`;
+    else if (!pure) reason = 'You need at least one pure sequence (no jokers).';
+    else if (seqs < 2) reason = 'You need at least two sequences.';
+    return { valid: !reason, reason, types, pure, seqs };
+  }
+
+  // ---------- meld enumeration + exact cover ----------
+  function enumerateMeldsBrute(cards, wild) {
+    const n = cards.length, out = [];
+    const total = 1 << n;
+    for (let m = 1; m < total; m++) {
+      const k = popcount(m);
+      if (k < 3) continue;
+      const cs = [];
+      for (let i = 0; i < n; i++) if (m & (1 << i)) cs.push(cards[i]);
+      let t = null;
+      if (k <= 13) {
+        if (isPureSeq(cs)) t = 'pure';
+        else if (isSeq(cs, wild)) t = 'seq';
+        else if (k <= 4 && isSet(cs, wild)) t = 'set';
+      }
+      if (t) out.push({ m, t, k });
+    }
+    return out;
+  }
+
+  // Enumerate all valid melds (as bitmasks over the card list).
+  // Built from meld shapes (sequences per suit, sets per rank) instead of testing every subset;
+  // the result is identical to testing every subset with the meld checks.
+  const meldCache = new Map();
+  function enumerateMelds(cards, wild) {
+    const ck = wild + '|' + cards.map(keyOf).sort().join(',');
+    const hit = meldCache.get(ck);
+    // cached as list of [ [key,count]..., type ] -> rebuild masks for this card order
+    const keyIdx = {};
+    cards.forEach((c, i) => { (keyIdx[keyOf(c)] = keyIdx[keyOf(c)] || []).push(i); });
+    let shapes;
+    if (hit) shapes = hit;
+    else { shapes = buildShapes(cards, wild); if (meldCache.size > 30000) meldCache.clear(); meldCache.set(ck, shapes); }
+    const out = []; const seenM = new Set();
+    for (const [km, t0] of shapes) for (const m of expandShape(km, keyIdx)) {
+      const cs = []; for (let i = 0; i < cards.length; i++) if (m & (1 << i)) cs.push(cards[i]);
+      let t = t0;
+      if (isPureSeq(cs)) t = 'pure'; else if (isSeq(cs, wild)) t = 'seq'; else if (cs.length <= 4 && isSet(cs, wild)) t = 'set';
+      if (seenM.has(m)) continue;
+      seenM.add(m);
+      out.push({ m, t, k: popcount(m) });
+    }
+    return out;
+  }
+  function keyOf(c) { return c.pj ? 'X' : c.s + c.r; }
+  // choose cnt indices from list -> masks
+  function combosIdx(list, cnt) {
+    const res = [];
+    (function rec(st, left, m) {
+      if (left === 0) { res.push(m); return; }
+      for (let i = st; i <= list.length - left; i++) rec(i + 1, left - 1, m | (1 << list[i]));
+    })(0, cnt, 0);
+    return res;
+  }
+  function expandShape(km, keyIdx) {
+    let masks = [0];
+    for (const [k, cnt] of km) {
+      const cs = combosIdx(keyIdx[k] || [], cnt);
+      const next = [];
+      for (const a of masks) for (const b of cs) next.push(a | b);
+      masks = next;
+    }
+    return masks;
+  }
+  function buildShapes(cards, wild) {
+    const shapes = new Map(); // signature -> [km, type]
+    const add = (list, t) => {
+      const cnt = new Map();
+      for (const c of list) { const k = keyOf(c); cnt.set(k, (cnt.get(k) || 0) + 1); }
+      const km = [...cnt.entries()].sort();
+      const sig = t + ':' + km.map((e) => e[0] + e[1]).join(',');
+      if (!shapes.has(sig)) shapes.set(sig, [km, t]);
+    };
+    const check = (list) => {
+      if (list.length < 3) return;
+      if (isPureSeq(list)) add(list, 'pure');
+      else if (isSeq(list, wild) && !isPureSeq(list)) add(list, 'seq');
+      if (list.length <= 4 && isSet(list, wild)) add(list, 'set');
+    };
+    // distinct key types and their multiplicities
+    const types = new Map();
+    for (const c of cards) { const k = keyOf(c); if (!types.has(k)) types.set(k, { c, n: 0 }); types.get(k).n++; }
+    const T = [...types.values()];
+    // sequences: naturals (non-joker) all of one suit; jokers may be added
+    const jokerTypes = T.filter((x) => isJoker(x.c, wild));
+    const jokerCombos = (max) => {
+      // multisets of joker types with total size 0..max
+      const res = [[]];
+      (function rec(ti, left, acc) {
+        if (ti === jokerTypes.length) { if (acc.length) res.push(acc.slice()); return; }
+        for (let k = 0; k <= Math.min(left, jokerTypes[ti].n); k++) {
+          for (let q = 0; q < k; q++) acc.push(jokerTypes[ti].c);
+          rec(ti + 1, left - k, acc);
+          for (let q = 0; q < k; q++) acc.pop();
+        }
+      })(0, max, []);
+      return res;
+    };
+    const maxN = Math.min(13, cards.length);
+    const jAll = jokerCombos(maxN);
+    for (const s of SUITS) {
+      const nat = T.filter((x) => !x.c.pj && !isJoker(x.c, wild) && x.c.s === s);
+      // pure sequences: all cards of suit s including wild-rank cards of that suit used naturally
+      const suitAll = T.filter((x) => !x.c.pj && x.c.s === s);
+      const subsets = (arr, cb) => {
+        (function rec(i, acc) {
+          if (i === arr.length) { cb(acc); return; }
+          rec(i + 1, acc);
+          for (let k = 1; k <= arr[i].n; k++) { for (let q = 0; q < k; q++) acc.push(arr[i].c); rec(i + 1, acc); for (let q = 0; q < k; q++) acc.pop(); }
+        })(0, []);
+      };
+      subsets(suitAll, (acc) => { if (acc.length >= 3 && isPureSeq(acc)) add(acc, 'pure'); });
+      subsets(nat, (acc) => {
+        if (!acc.length) return;
+        for (const js of jAll) {
+          const list = acc.concat(js);
+          if (list.length >= 3 && list.length <= maxN && isSeq(list, wild) && !isPureSeq(list)) add(list, 'seq');
+        }
+      });
+    }
+    // all-joker groups
+    for (const js of jAll) { if (js.length >= 3) { add(js, 'seq'); if (js.length <= 4) add(js, 'set'); } }
+    // sets: natural cards share a rank, distinct suits
+    for (let r = 1; r <= 13; r++) {
+      if (r === wild) continue;
+      const nat = T.filter((x) => !x.c.pj && !isJoker(x.c, wild) && x.c.r === r);
+      if (!nat.length) continue;
+      const subs = [];
+      (function rec(i, acc, suits) {
+        if (i === nat.length) { if (acc.length) subs.push(acc.slice()); return; }
+        rec(i + 1, acc, suits);
+        if (!suits.has(nat[i].c.s)) {
+          for (let k = 1; k <= nat[i].n; k++) {
+            const before = acc.length;
+            for (let q = 0; q < k; q++) acc.push(nat[i].c);
+            suits.add(nat[i].c.s);
+            if (acc.length <= 4) rec(i + 1, acc, suits);
+            suits.delete(nat[i].c.s);
+            acc.length = before;
+          }
+        }
+      })(0, [], new Set());
+      for (const acc of subs) {
+        for (let size = 3; size <= 4; size++) {
+          const need = size - acc.length;
+          if (need < 0) continue;
+          if (acc.concat([]).length && need >= 0 && isPureSeq(acc)) continue;
+          if (need === 0) { if (isSet(acc, wild) && !isPureSeq(acc) && !isSeq(acc, wild)) add(acc, 'set'); continue; }
+          for (const js of jAll) if (js.length === need) { const list = acc.concat(js); if (isSet(list, wild) && !isSeq(list, wild)) add(list, 'set'); }
+        }
+      }
+    }
+    return [...shapes.values()];
+  }
+  function popcount(x) { let c = 0; while (x) { x &= x - 1; c++; } return c; }
+  function lowestBit(x) { for (let i = 0; i < 31; i++) if (x & (1 << i)) return i; return -1; }
+  function bitsOf(m) { const r = []; for (let i = 0; i < 31; i++) if (m & (1 << i)) r.push(i); return r; }
+
+  function byFirst(melds, n) {
+    const idx = Array.from({ length: n }, () => []);
+    for (const md of melds) idx[lowestBit(md.m)].push(md);
+    return idx;
+  }
+  // Can `full` be covered exactly by melds with >=1 pure sequence and >=2 sequences?
+  function canDeclareMask(full, melds, n) {
+    const idx = byFirst(melds, n);
+    const seen = new Set();
+    function dfs(rem, pure, seq) {
+      if (rem === 0) return pure && seq >= 2;
+      const key = rem * 8 + (pure ? 4 : 0) + Math.min(seq, 2);
+      if (seen.has(key)) return false;
+      const f = lowestBit(rem);
+      for (const md of idx[f]) {
+        if ((md.m & rem) !== md.m) continue;
+        if (dfs(rem ^ md.m, pure || md.t === 'pure', seq + (md.t === 'set' ? 0 : 1))) return true;
+      }
+      seen.add(key);
+      return false;
+    }
+    return dfs(full, false, 0);
+  }
+  // Find an exact cover (list of meld masks) for declaration, or null.
+  function findDeclareCover(full, melds, n) {
+    const idx = byFirst(melds, n);
+    const path = [];
+    function dfs(rem, pure, seq) {
+      if (rem === 0) return pure && seq >= 2;
+      const f = lowestBit(rem);
+      for (const md of idx[f]) {
+        if ((md.m & rem) !== md.m) continue;
+        path.push(md);
+        if (dfs(rem ^ md.m, pure || md.t === 'pure', seq + (md.t === 'set' ? 0 : 1))) return true;
+        path.pop();
+      }
+      return false;
+    }
+    return dfs(full, false, 0) ? path.slice() : null;
+  }
+  // Max value (points) of cards that can be covered by valid melds in the scoring sense.
+  // Indian rummy: without a pure sequence nothing counts; without a second sequence only pure sequences count.
+  function scoreHand(cards, wild) {
+    const n = cards.length;
+    const val = cards.map((c) => points(c, wild));
+    const total = val.reduce((a, b) => a + b, 0);
+    const melds = enumerateMelds(cards, wild);
+    const seqMelds = melds.filter((md) => md.t !== 'set');
+    const pures = melds.filter((md) => md.t === 'pure');
+    if (!pures.length) return { points: Math.min(80, total), total, groups: [], melds };
+    const idxSeq = byFirst(seqMelds, n);
+    // best cover value of `rem` using pure sequences only
+    const memoP = new Map();
+    function pureCover(rem) {
+      if (!rem) return 0;
+      if (memoP.has(rem)) return memoP.get(rem);
+      const f = lowestBit(rem);
+      let best = pureCover(rem ^ (1 << f));
+      for (const md of idxSeq[f]) {
+        if (md.t !== 'pure' || (md.m & rem) !== md.m) continue;
+        let v = 0; for (const b of bitsOf(md.m)) v += val[b];
+        best = Math.max(best, v + pureCover(rem ^ md.m));
+      }
+      memoP.set(rem, best);
+      return best;
+    }
+    // best value using any melds if the cover has a second sequence; -1 if no such cover
+    const memoA = new Map();
+    function anyCover(rem, seq) {
+      if (!rem) return seq >= 1 ? 0 : -1;
+      const key = rem * 2 + Math.min(seq, 1);
+      if (memoA.has(key)) return memoA.get(key);
+      const f = lowestBit(rem);
+      let best = -1;
+      const skip = anyCover(rem ^ (1 << f), seq);
+      if (skip >= 0) best = skip;
+      for (const md of idxSeqAll(melds, n)[f]) {
+        if ((md.m & rem) !== md.m) continue;
+        let v = 0; for (const b of bitsOf(md.m)) v += val[b];
+        const r = anyCover(rem ^ md.m, seq + (md.t === 'set' ? 0 : 1));
+        if (r >= 0) best = Math.max(best, v + r);
+      }
+      memoA.set(key, best);
+      return best;
+    }
+    let best2 = -1;
+    const full = (1 << n) - 1;
+    // choose pure sequence first, then look for a second sequence in the rest
+    const idxPure = byFirst(pures, n);
+    const memoB = new Map();
+    function withSecond(rem) {
+      if (memoB.has(rem)) return memoB.get(rem);
+      let best = -1;
+      // pick a pure sequence inside rem
+      for (let i = 0; i < n; i++) {
+        if (!(rem & (1 << i))) continue;
+        for (const md of idxPure[i]) {
+          if ((md.m & rem) !== md.m) continue;
+          let v = 0; for (const b of bitsOf(md.m)) v += val[b];
+          const r = anyCover(rem ^ md.m, 0);
+          if (r >= 0) best = Math.max(best, v + r);
+        }
+      }
+      memoB.set(rem, best);
+      return best;
+    }
+    best2 = withSecond(full);
+    let covered;
+    if (best2 >= 0) covered = best2;
+    else covered = pureCover(full);
+    return { points: Math.min(80, total - covered), total, covered };
+  }
+  const allIdxCache = new WeakMap();
+  function idxSeqAll(melds, n) {
+    let m = allIdxCache.get(melds);
+    if (!m) { m = byFirst(melds, n); allIdxCache.set(melds, m); }
+    return m;
+  }
+
+  // For a 14-card hand: which discards leave a valid declaration? returns [{discard, groups}]
+  function declareOptions(cards14, wild, wantGroups) {
+    const out = [];
+    for (let d = 0; d < cards14.length; d++) {
+      const rest = cards14.filter((_, i) => i !== d);
+      const melds = enumerateMelds(rest, wild);
+      const full = (1 << rest.length) - 1;
+      if (canDeclareMask(full, melds, rest.length)) {
+        const o = { discardIndex: d, discard: cards14[d] };
+        if (wantGroups) {
+          const cover = findDeclareCover(full, melds, rest.length);
+          o.groups = cover.map((md) => bitsOf(md.m).map((b) => rest[b]));
+        }
+        out.push(o);
+      }
+    }
+    return out;
+  }
+  // Arrange 13 (or fewer) cards into groups for display: melds first, leftovers last.
+  function arrange(cards, wild) {
+    const n = cards.length;
+    if (!n) return [];
+    const full = (1 << n) - 1;
+    const melds = enumerateMelds(cards, wild);
+    let cover = n === 13 ? findDeclareCover(full, melds, n) : null;
+    const groups = [];
+    let used = 0;
+    if (cover) {
+      for (const md of cover) { groups.push(bitsOf(md.m).map((b) => cards[b])); used |= md.m; }
+    } else {
+      // greedy: pure sequences, then sequences, then sets, preferring value covered
+      const val = cards.map((c) => points(c, wild));
+      const order = { pure: 0, seq: 1, set: 2 };
+      const sorted = melds.slice().sort((a, b) => order[a.t] - order[b.t] || b.k - a.k);
+      let rem = full;
+      const chosen = [];
+      // pick pure first then others greedily by covered value
+      const valOf = (m) => bitsOf(m).reduce((t, b) => t + val[b], 0);
+      for (const pass of ['pure', 'seq', 'set']) {
+        let progress = true;
+        while (progress) {
+          progress = false;
+          let best = null;
+          for (const md of sorted) {
+            if (md.t !== pass || (md.m & rem) !== md.m) continue;
+            if (!best || valOf(md.m) > valOf(best.m) || (valOf(md.m) === valOf(best.m) && md.k > best.k)) best = md;
+          }
+          if (best) { chosen.push(best); rem ^= best.m; progress = true; }
+        }
+      }
+      for (const md of chosen) { groups.push(bitsOf(md.m).map((b) => cards[b])); used |= md.m; }
+    }
+    const left = bitsOf(full ^ used).map((b) => cards[b]);
+    if (left.length) groups.push(sortCards(left));
+    return groups;
+  }
+
+
+  // ---------- joker visibility ----------
+  // Open mode: the cut wild joker is known to everyone from the start.
+  // Closed mode: the cut card stays face down; a player only learns it once their own cards
+  // contain a pure sequence. Until then only printed jokers act as jokers for that player.
+  function hasPureInHand(cards) {
+    const n = cards.length;
+    for (let m = 0; m < (1 << n); m++) {
+      if (popcount(m) < 3) continue;
+      const cs = [];
+      for (let i = 0; i < n; i++) if (m & (1 << i)) cs.push(cards[i]);
+      if (isPureSeq(cs)) return true;
+    }
+    return false;
+  }
+  function wildFor(g, p) {
+    if (g.cfg.jokerMode !== 'closed') return g.wild;
+    if (g.known[p] || g.phase === 'dealOver' || g.phase === 'gameOver') return g.wild;
+    return 0; // printed jokers only
+  }
+  function knowsJoker(g, p) { return g.cfg.jokerMode !== 'closed' || !!g.known[p] || g.phase === 'dealOver' || g.phase === 'gameOver'; }
+  function updateKnown(g, p) {
+    if (g.cfg.jokerMode !== 'closed' || g.known[p]) return false;
+    if (hasPureInHand(g.hands[p])) {
+      g.known[p] = true;
+      log(g, `${g.names[p]} formed a pure sequence and ${p === 0 ? 'can now see' : 'now knows'} the closed joker${p === 0 || g.known[0] ? ': ' + cardName(g.cut) + (g.cut.pj ? ' (printed joker, so aces are wild)' : '') : ''}.`);
+      return true;
+    }
+    return false;
+  }
+
+  // ---------- game flow ----------
+  function newGame(cfg, seed) {
+    const c = Object.assign(defaultConfig(), cfg || {});
+    c.players = Math.max(2, Math.min(5, +c.players || 2));
+    const names = ['You'];
+    for (let i = 1; i < c.players; i++) names.push(BOT_NAMES[i - 1]);
+    const g = {
+      cfg: c, seed: seed == null ? (Date.now() >>> 0) : seed, names,
+      scores: names.map(() => 0), eliminated: names.map(() => false), dealScores: [],
+      dealNo: 0, dealer: -1, phase: 'idle', log: [], winner: null, gameOver: false
+    };
+    g.rand = rng(g.seed);
+    g.dealer = Math.floor(g.rand() * c.players) - 1;
+    return g;
+  }
+  function log(g, msg) { g.log.push(msg); if (g.log.length > 400) g.log.shift(); }
+  function activePlayers(g) { return g.names.map((_, i) => i).filter((i) => !g.eliminated[i]); }
+  function inDeal(g) { return g.names.map((_, i) => i).filter((i) => g.status[i] === 'playing'); }
+  function nextActive(g, from, list) {
+    const n = g.cfg.players;
+    for (let k = 1; k <= n; k++) { const p = (from + k) % n; if (list.includes(p)) return p; }
+    return -1;
+  }
+
+  function startDeal(g) {
+    if (g.gameOver) throw new Error('game over');
+    const act = activePlayers(g);
+    g.dealNo++;
+    g.dealer = nextActive(g, g.dealer, act);
+    const deck = shuffle(makeDeck(g.cfg), g.rand);
+    g.allCards = deck.slice();
+    g.hands = g.names.map(() => []);
+    let p = g.dealer;
+    for (let k = 0; k < 13; k++) for (let j = 0; j < act.length; j++) {
+      p = nextActive(g, p, act); g.hands[p].push(deck.pop());
+    }
+    // cut wild joker: if a printed joker is cut, aces are wild
+    const cut = deck.pop();
+    g.cut = cut;
+    g.wild = cut.pj ? 1 : cut.r;
+    g.stock = deck;
+    g.discard = [];
+    g.status = g.names.map((_, i) => (g.eliminated[i] ? 'out' : 'playing'));
+    g.drew = g.names.map(() => false);
+    g.drawn = null; g.result = null; g.reshuffles = 0; g.turns = 0;
+    g.phase = 'draw';
+    g.turn = nextActive(g, g.dealer, act);
+    g.known = g.names.map(() => false);
+    g.names.forEach((_, i) => { if (!g.eliminated[i]) updateKnown(g, i); });
+    g.hands = g.hands.map((h) => sortCards(h));
+    log(g, `Deal ${g.dealNo}: ${g.names[g.dealer]} deals ${decksFor(g.cfg)} deck(s). ` + (g.cfg.jokerMode === 'closed' ? 'The joker is closed (face down).' : `Wild joker: ${cardName(cut)}${cut.pj ? ' (printed joker cut, so aces are wild)' : ''}.`));
+    log(g, `${g.names[g.turn]} starts.`);
+  }
+
+  function topDiscard(g) { return g.discard.length ? g.discard[g.discard.length - 1] : null; }
+  function canTakeDiscard(g, p) {
+    const t = topDiscard(g);
+    if (!t) return false;
+    return !isJoker(t, p == null ? g.wild : wildFor(g, p)); // jokers on the discard pile may not be picked up
+  }
+  function refillStock(g) {
+    if (g.stock.length) return true;
+    if (g.discard.length <= 1) return false;
+    const top = g.discard.pop();
+    g.stock = shuffle(g.discard, g.rand);
+    g.discard = [top];
+    g.reshuffles++;
+    log(g, 'The stock ran out; the discard pile was reshuffled into a new stock.');
+    return g.stock.length > 0;
+  }
+  function assertTurn(g, p, phase) {
+    if (g.phase !== phase) throw new Error(`not in ${phase} phase (${g.phase})`);
+    if (g.turn !== p) throw new Error('not your turn');
+    if (g.status[p] !== 'playing') throw new Error('player not in deal');
+  }
+  function draw(g, p, src) {
+    assertTurn(g, p, 'draw');
+    let c;
+    if (src === 'discard') {
+      if (!canTakeDiscard(g, p)) throw new Error('cannot take from discard pile');
+      c = g.discard.pop();
+      log(g, `${g.names[p]} picks up ${cardName(c)} from the discard pile.`);
+    } else {
+      if (!refillStock(g)) { endByStock(g); return null; }
+      c = g.stock.pop();
+      log(g, p === 0 ? `You draw ${cardName(c)} from the stock.` : `${g.names[p]} draws from the stock.`);
+    }
+    g.hands[p].push(c);
+    g.drawn = { card: c, src };
+    updateKnown(g, p);
+    g.drew[p] = true;
+    g.phase = 'discard';
+    return c;
+  }
+  function advance(g) {
+    const list = inDeal(g);
+    if (list.length <= 1) {
+      if (list.length === 1) finishDeal(g, list[0], 'others out');
+      return;
+    }
+    g.turn = nextActive(g, g.turn, list);
+    g.phase = 'draw';
+    g.drawn = null;
+    g.turns++;
+    if (g.turns > 600) endByStock(g);
+  }
+  function discard(g, p, cardId) {
+    assertTurn(g, p, 'discard');
+    const h = g.hands[p];
+    const i = h.findIndex((c) => c.id === cardId);
+    if (i < 0) throw new Error('card not in hand');
+    const [c] = h.splice(i, 1);
+    g.discard.push(c);
+    log(g, `${g.names[p]} discards ${cardName(c)}.`);
+    updateKnown(g, p);
+    advance(g);
+  }
+  // Declare: discard cardId; remaining 13 must be a valid arrangement. groups = optional arrangement (array of card-id arrays).
+  function declare(g, p, cardId, groups) {
+    assertTurn(g, p, 'discard');
+    const h = g.hands[p];
+    const i = h.findIndex((c) => c.id === cardId);
+    if (i < 0) throw new Error('card not in hand');
+    const rest = h.filter((_, k) => k !== i);
+    let ok, reason = '';
+    if (groups) {
+      const ids = groups.flat();
+      const restIds = rest.map((c) => c.id).sort((a, b) => a - b);
+      const same = ids.length === restIds.length && ids.slice().sort((a, b) => a - b).every((x, k) => x === restIds[k]);
+      if (!same) { ok = false; reason = 'The groups must use exactly your 13 cards.'; }
+      else {
+        const v = validateGroups(groups.map((grp) => grp.map((id) => rest.find((c) => c.id === id))), g.wild);
+        ok = v.valid; reason = v.reason;
+      }
+    } else {
+      const melds = enumerateMelds(rest, g.wild);
+      ok = canDeclareMask((1 << rest.length) - 1, melds, rest.length);
+      if (!ok) reason = 'The remaining cards are not a valid declaration.';
+    }
+    const [c] = h.splice(i, 1);
+    g.discard.push(c);
+    if (ok) {
+      log(g, `${g.names[p]} declares by discarding ${cardName(c)}: valid show!`);
+      finishDeal(g, p, 'declare');
+    } else {
+      g.status[p] = 'wrong';
+      log(g, `${g.names[p]} declares by discarding ${cardName(c)}, but the show is invalid (${reason}) Penalty ${g.cfg.wrongShow}.`);
+      const list = inDeal(g);
+      if (list.length <= 1) finishDeal(g, list.length === 1 ? list[0] : -1, 'others out');
+      else advanceAfterOut(g, p);
+    }
+    return { ok, reason };
+  }
+  function advanceAfterOut(g, p) {
+    g.turn = p; // advance() moves to the next player after p
+    g.phase = 'discard';
+    advance(g);
+  }
+  function canDrop(g, p) {
+    if (g.status[p] !== 'playing' || g.turn !== p) return false;
+    if (g.phase === 'draw') return true;
+    if (g.phase === 'discard') return !!(g.drawn && g.drawn.src === 'stock'); // not after picking up a discard
+    return false;
+  }
+  function dropKind(g, p) { return g.drew[p] ? 'middle' : 'first'; }
+  function drop(g, p) {
+    if (!canDrop(g, p)) throw new Error('cannot drop now');
+    if (g.phase === 'discard') {
+      // undo the draw from stock: put the drawn card back on top of the stock
+      const i = g.hands[p].findIndex((c) => c.id === g.drawn.card.id);
+      if (i >= 0) { const [c] = g.hands[p].splice(i, 1); g.stock.push(c); }
+    }
+    const kind = dropKind(g, p);
+    g.status[p] = kind === 'first' ? 'drop1' : 'drop2';
+    log(g, `${g.names[p]} drops (${kind} drop, ${kind === 'first' ? g.cfg.firstDrop : g.cfg.middleDrop} points).`);
+    const list = inDeal(g);
+    if (list.length <= 1) { finishDeal(g, list.length === 1 ? list[0] : -1, 'others out'); return; }
+    g.turn = p; g.phase = 'discard';
+    advance(g);
+  }
+  function endByStock(g) {
+    log(g, 'No cards left to draw; the deal ends and everyone scores their hand.');
+    finishDeal(g, -1, 'stock');
+  }
+  function finishDeal(g, winner, how) {
+    const res = { winner, how, points: g.names.map(() => 0), hands: {}, dealNo: g.dealNo };
+    g.names.forEach((_, p) => {
+      if (g.eliminated[p]) return;
+      const st = g.status[p];
+      if (p === winner) res.points[p] = 0;
+      else if (st === 'drop1') res.points[p] = g.cfg.firstDrop;
+      else if (st === 'drop2') res.points[p] = g.cfg.middleDrop;
+      else if (st === 'wrong') res.points[p] = g.cfg.wrongShow;
+      else res.points[p] = scoreHand(g.hands[p], g.wild).points;
+      res.hands[p] = g.hands[p].slice();
+    });
+    res.points.forEach((v, p) => { g.scores[p] += v; });
+    g.dealScores.push(res);
+    const lim = poolLimit(g.cfg);
+    if (lim) {
+      g.names.forEach((_, p) => {
+        if (!g.eliminated[p] && g.scores[p] > lim) { g.eliminated[p] = true; log(g, `${g.names[p]} went past ${lim} points (${g.scores[p]}) and is eliminated.`); }
+      });
+    }
+    g.result = res;
+    g.phase = 'dealOver';
+    log(g, `Deal ${g.dealNo} over${winner >= 0 ? `: ${g.names[winner]} wins` : ''}. Points: ` + g.names.map((n, p) => `${n} ${res.points[p]}`).join(', ') + '.');
+    if (lim) {
+      const left = activePlayers(g);
+      if (left.length <= 1) { g.gameOver = true; g.winner = left.length ? left[0] : -1; g.phase = 'gameOver'; log(g, `Pool over. ${g.winner >= 0 ? g.names[g.winner] + ' wins the pool.' : ''}`); }
+    }
+  }
+
+  // ---------- bot ----------
+  // Heuristic: value of a hand = covered points (deadwood inverse) + structure bonuses.
+  function structureBonus(cards, wild) {
+    // partial shapes: pairs/near-sequences that could become melds
+    let b = 0;
+    const nat = cards.filter((c) => !isJoker(c, wild));
+    for (let i = 0; i < nat.length; i++) for (let j = i + 1; j < nat.length; j++) {
+      const a = nat[i], c = nat[j];
+      if (a.s === c.s) {
+        let d = Math.abs(a.r - c.r);
+        if (a.r === 1 || c.r === 1) d = Math.min(d, 14 - Math.max(a.r, c.r) + Math.min(a.r, c.r));
+        if (d === 1) b += 3; else if (d === 2) b += 1.5;
+      } else if (a.r === c.r) b += 2;
+    }
+    return b;
+  }
+  function handValue(cards, wild) {
+    const sc = scoreHand(cards, wild);
+    const jokers = cards.filter((c) => isJoker(c, wild)).length;
+    return -sc.points * 2 + structureBonus(cards, wild) * 0.6 + jokers * 1.0;
+  }
+  function bestDeclare(cards14, wild) {
+    const opts = declareOptions(cards14, wild, false);
+    return opts.length ? opts[0] : null;
+  }
+  function botWantsDiscard(g, p) {
+    if (!canTakeDiscard(g, p)) return false;
+    const top = topDiscard(g);
+    const hand = g.hands[p];
+    const before = handValue(hand, wildFor(g, p));
+    const withTop = hand.concat([top]);
+    if (bestDeclare(withTop, wildFor(g, p))) return true;
+    // best value after taking top and discarding optimally
+    let best = -Infinity;
+    for (let i = 0; i < withTop.length; i++) {
+      if (withTop[i].id === top.id) continue;
+      const v = handValue(withTop.filter((_, k) => k !== i), wildFor(g, p));
+      if (v > best) best = v;
+    }
+    return best > before + 1.5;
+  }
+  function botChooseDiscard(g, p) {
+    const hand = g.hands[p]; // 14 cards
+    // never throw away the card just picked from discard? allowed, but pointless; avoid it
+    const picked = g.drawn && g.drawn.src === 'discard' ? g.drawn.card.id : -1;
+    let best = null, bestV = -Infinity;
+    for (let i = 0; i < hand.length; i++) {
+      const c = hand[i];
+      if (c.id === picked && hand.length > 1) continue;
+      const rest = hand.filter((_, k) => k !== i);
+      let v = handValue(rest, wildFor(g, p));
+      // slight preference to discard high points
+      v += points(c, wildFor(g, p)) * 0.05;
+      if (isJoker(c, wildFor(g, p))) v -= 50;
+      if (v > bestV) { bestV = v; best = c; }
+    }
+    return best || hand[0];
+  }
+  function botShouldDrop(g, p) {
+    // drop only on the first turn with a hopeless hand (no joker, no near sequence, high points)
+    if (g.cfg.mode === 'points' && g.rand() < 0.5) return false;
+    const hand = g.hands[p];
+    if (hand.some((c) => isJoker(c, wildFor(g, p)))) return false;
+    const sc = scoreHand(hand, wildFor(g, p));
+    const sb = structureBonus(hand, wildFor(g, p));
+    return sc.points >= 70 && sb < 6 && g.rand() < 0.6;
+  }
+  // Perform the bot's whole turn. Returns a description.
+  function botTurn(g, p) {
+    if (g.phase !== 'draw' || g.turn !== p) throw new Error('bot not to draw');
+    if (!g.drew[p] && botShouldDrop(g, p)) { drop(g, p); return 'drop'; }
+    const takeD = botWantsDiscard(g, p);
+    const c = draw(g, p, takeD ? 'discard' : 'stock');
+    if (c === null) return 'stockout';
+    const hand = g.hands[p];
+    const opts = declareOptions(hand, wildFor(g, p), false);
+    if (opts.length) { declare(g, p, opts[0].discard.id); return 'declare'; }
+    const d = botChooseDiscard(g, p);
+    discard(g, p, d.id);
+    return 'discard';
+  }
+
+  function cardCountOk(g) {
+    const all = [].concat(...g.hands, g.stock, g.discard, [g.cut]);
+    const ids = new Set(all.map((c) => c.id));
+    return ids.size === all.length && all.length === g.allCards.length;
+  }
+
+  return {
+    SUITS, SUIT_SYM, RANKS, BOT_NAMES, defaultConfig, decksFor, poolLimit, rng, makeDeck, shuffle,
+    cardName, isJoker, points, basePoints, handPoints, sortCards, sortByRank,
+    isPureSeq, isSeq, isSet, meldType, MELD_LABEL, validateGroups, enumerateMelds, canDeclareMask,
+    scoreHand, declareOptions, arrange, enumerateMeldsBrute, newGame, startDeal, activePlayers, inDeal, topDiscard, canTakeDiscard,
+    draw, discard, declare, drop, canDrop, dropKind, botTurn, botWantsDiscard, cardCountOk, log, wildFor, knowsJoker, updateKnown, hasPureInHand
+  };
+})();
+/*ENGINE-END*/
+/* UI for Indian Rummy. Depends on Rummy engine above. */
+(function () {
+  'use strict';
+  const R = Rummy;
+  const $ = (id) => document.getElementById(id);
+  const LS = 'rummy13.cfg';
+  const store = {
+    get() { try { return JSON.parse(localStorage.getItem(LS) || 'null'); } catch (e) { return null; } },
+    set(v) { try { localStorage.setItem(LS, JSON.stringify(v)); } catch (e) {} }
+  };
+  let cfg = Object.assign(R.defaultConfig(), store.get() || {});
+  // migrate older saved settings
+  if (cfg.mode === 'pool101') { cfg.mode = 'elimination'; cfg.maxScore = 100; }
+  if (cfg.mode === 'pool201') { cfg.mode = 'elimination'; cfg.maxScore = 200; }
+  if (cfg.mode !== 'points' && cfg.mode !== 'elimination') cfg.mode = 'elimination';
+  if (cfg.pace == null) cfg.pace = 'step';
+  let G = null;
+  let groups = [];      // array of arrays of card ids (human hand arrangement)
+  let selected = new Set();
+  let activePointer = null;
+  let activePointerAt = 0;
+  let legacyMove = null, legacyUp = null;
+  function mkL(ev) { const t = ev.changedTouches ? ev.changedTouches[0] : ev; return { pointerId: 1, button: ev.button || 0, clientX: t.clientX, clientY: t.clientY, preventDefault: () => ev.preventDefault() }; }
+  function legacyOff() {
+    if (legacyMove) { document.removeEventListener('touchmove', legacyMove); document.removeEventListener('mousemove', legacyMove); }
+    if (legacyUp) { document.removeEventListener('touchend', legacyUp); document.removeEventListener('touchcancel', legacyUp); document.removeEventListener('mouseup', legacyUp); }
+    legacyMove = legacyUp = null;
+  }
+  let lastSeen = '';
+  let botTimer = null;
+  let resultShown = -1;
+  let pendingDeclare = null;
+  let paused = null;       // { text } while Step mode waits for Next
+  let lastBot = null;      // seat of the bot that acted last
+  let lastDiscardBy = -1;
+
+  // ---------- helpers ----------
+  function cardById(id) { return G.allCards.find((c) => c.id === id); }
+  function humanWild() { return R.wildFor(G, 0); }
+  function speedMs() { return window.__fast ? 20 : ({ slow: 1800, normal: 900, fast: 350 }[cfg.pace] || 900); }
+  function stepMode() { return cfg.pace === 'step'; }
+  function toast(t) { const el = $('toast'); el.textContent = t; el.style.display = 'block'; clearTimeout(toast.t); toast.t = setTimeout(() => { el.style.display = 'none'; }, 2200); }
+  function esc(s) { return String(s).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c])); }
+
+  function cardEl(c, opts) {
+    opts = opts || {};
+    const d = document.createElement('div');
+    d.className = 'card';
+    if (!c) { d.classList.add('backcard'); return d; }
+    const red = c.s === 'H' || c.s === 'D';
+    if (red) d.classList.add('red');
+    if (c.pj) {
+      d.classList.add('pj');
+      d.innerHTML = '<span class="tl">J</span><span class="mid">JOKER</span>';
+    } else {
+      const r = R.RANKS[c.r - 1], s = R.SUIT_SYM[c.s];
+      d.innerHTML = `<span class="tl">${r}</span><span class="ts">${s}</span><span class="mid">${s}</span>`;
+    }
+    if (opts.wild) d.classList.add('wild');
+    d.dataset.id = c.id;
+    return d;
+  }
+  function isWildCard(c, w) { return R.isJoker(c, w); }
+
+  // ---------- game setup ----------
+  function newGame(seed) {
+    clearTimeout(botTimer);
+    G = R.newGame(cfg, seed);
+    groups = []; selected = new Set(); resultShown = -1; lastSeen = ''; paused = null; lastBot = null;
+    R.startDeal(G);
+    syncGroups(true);
+    render();
+    schedule();
+  }
+  function nextDeal() {
+    if (G.gameOver) return;
+    R.startDeal(G);
+    groups = []; selected = new Set(); lastSeen = ''; paused = null; lastBot = null;
+    syncGroups(true);
+    render(); schedule();
+  }
+
+  // keep the human's arrangement in sync with the actual hand
+  function handIds() { return G.hands[0].map((c) => c.id); }
+  function syncGroups(fresh) {
+    const ids = handIds();
+    const inHand = new Set(ids);
+    if (fresh || !groups.length) {
+      groups = [R.sortCards(G.hands[0]).map((c) => c.id)];
+    } else {
+      groups = groups.map((g) => g.filter((id) => inHand.has(id))).filter((g) => g.length);
+      const placed = new Set(groups.flat());
+      const added = ids.filter((id) => !placed.has(id));
+      if (added.length) { if (!groups.length) groups.push([]); groups.push(added); }
+      if (!groups.length) groups = [[]];
+    }
+    for (const id of [...selected]) if (!inHand.has(id)) selected.delete(id);
+  }
+
+  // ---------- bot scheduling ----------
+  function humanTurn() { return G && G.turn === 0 && (G.phase === 'draw' || G.phase === 'discard') && G.status[0] === 'playing'; }
+  function schedule() {
+    clearTimeout(botTimer);
+    if (!G || G.phase === 'dealOver' || G.phase === 'gameOver') return;
+    if (paused) return;
+    if (G.turn !== 0 && G.status[G.turn] === 'playing') {
+      // in Step mode the first bot of a stretch starts promptly; after that the user taps Next
+      botTimer = setTimeout(botStep, stepMode() ? (window.__fast ? 20 : 500) : speedMs());
+    }
+  }
+  function describeBotTurn(p, before) {
+    const lines = G.log.slice(before);
+    const nm = G.names[p];
+    let drew = '', disc = '', extra = '';
+    for (const l of lines) {
+      let m;
+      if ((m = l.match(/^\S+ picks up (.+) from the discard pile\.$/))) drew = `picked up ${m[1]} from the discard pile`;
+      else if (/draws from the stock\.$/.test(l)) drew = 'drew from the stock';
+      else if ((m = l.match(/^\S+ discards (.+)\.$/))) disc = `discarded ${m[1]}`;
+      else if (/drops/.test(l)) extra = 'dropped out of this deal';
+      else if (/declares/.test(l)) extra = /invalid/.test(l) ? 'declared, but the show was invalid' : 'declared and won the deal';
+      else if (/stock ran out|No cards left/.test(l)) extra = extra || '';
+    }
+    let t = nm + ' ';
+    if (extra && !drew) t += extra;
+    else if (extra) t += `${drew} and ${extra}`;
+    else if (drew && disc) t += `${drew} and ${disc}`;
+    else t += drew || disc || 'played';
+    return t + '.';
+  }
+  function botStep() {
+    if (!G || G.phase === 'dealOver' || G.phase === 'gameOver') return;
+    if (G.turn === 0 || paused) return;
+    const p = G.turn;
+    const before = G.log.length;
+    const discBefore = G.discard.length;
+    try { R.botTurn(G, p); } catch (e) { console.error(e); G.log.push('Bot error: ' + e.message); }
+    lastBot = p; G.lastActor = p;
+    if (G.discard.length > discBefore || G.discard[G.discard.length - 1]) lastDiscardBy = p;
+    syncGroups(false);
+    const playingNow = G.phase !== 'dealOver' && G.phase !== 'gameOver';
+    if (stepMode() && playingNow && !humanTurn()) {
+      paused = { text: describeBotTurn(p, before), seat: p };
+      render();
+      return;
+    }
+    if (stepMode() && (G.phase === 'dealOver' || G.phase === 'gameOver')) paused = null;
+    render();
+    afterChange();
+  }
+  function nextStep() {
+    if (!paused) return;
+    paused = null;
+    render();
+    if (G.phase === 'dealOver' || G.phase === 'gameOver') { showResult(); return; }
+    schedule();
+  }
+  function afterChange() {
+    if (G.phase === 'dealOver' || G.phase === 'gameOver') { showResult(); return; }
+    schedule();
+  }
+
+  // ---------- actions ----------
+  function doDraw(src) {
+    if (!humanTurn() || G.phase !== 'draw') return;
+    if (src === 'discard' && !R.canTakeDiscard(G, 0)) { toast(G.discard.length ? 'You cannot pick up a joker from the discard pile.' : 'The discard pile is empty.'); return; }
+    R.draw(G, 0, src);
+    syncGroups(false);
+    selected.clear();
+    render(); afterChange();
+  }
+  function doDiscard() {
+    if (!humanTurn() || G.phase !== 'discard') return;
+    if (selected.size !== 1) { toast('Select exactly one card to discard.'); return; }
+    const id = [...selected][0];
+    if (G.drawn && G.drawn.src === 'discard' && G.drawn.card.id === id) {
+      // allowed, just noted
+    }
+    R.discard(G, 0, id); G.lastActor = 0;
+    selected.clear();
+    syncGroups(false);
+    render(); afterChange();
+  }
+  function doDrop() {
+    if (!R.canDrop(G, 0)) return;
+    const kind = R.dropKind(G, 0);
+    const pts = kind === 'first' ? G.cfg.firstDrop : G.cfg.middleDrop;
+    confirmDlg(`Drop this deal?`, `You will get <b>${pts} points</b> (${kind} drop) and sit out the rest of this deal.`, 'Drop', () => {
+      R.drop(G, 0); G.lastActor = 0;
+      selected.clear(); syncGroups(false); render(); afterChange();
+    }, true);
+  }
+  function currentGroupsMinus(id) {
+    return groups.map((g) => g.filter((x) => x !== id)).filter((g) => g.length);
+  }
+  function doDeclare() {
+    if (!humanTurn() || G.phase !== 'discard') { toast('You can declare only after drawing, before you discard.'); return; }
+    if (selected.size !== 1) { toast('Select the one card you want to put on the finish slot (your discard), then tap Declare.'); return; }
+    const id = [...selected][0];
+    const gs = currentGroupsMinus(id);
+    const w = G.wild; // declaration is checked with the real joker (declaring requires a pure sequence, which reveals a closed joker)
+    const v = R.validateGroups(gs.map((g) => g.map(cardById)), w);
+    if (v.valid) {
+      R.declare(G, 0, id, gs); G.lastActor = 0;
+      selected.clear(); syncGroups(false); render(); afterChange();
+    } else {
+      confirmDlg('Your declaration is not valid', `${esc(v.reason)}<br><br>If you declare anyway, it counts as a <b>wrong declaration: ${G.cfg.wrongShow} points</b>.`, 'Declare anyway (80 pts)', () => {
+        R.declare(G, 0, id, gs); G.lastActor = 0;
+        selected.clear(); syncGroups(false); render(); afterChange();
+      }, true, 'Go back');
+    }
+  }
+
+  // ---------- grouping ----------
+  function groupSelected() {
+    if (selected.size < 1) { toast('Select cards first.'); return; }
+    const sel = [...selected];
+    groups = groups.map((g) => g.filter((id) => !selected.has(id))).filter((g) => g.length);
+    groups.push(sel);
+    selected.clear(); render();
+  }
+  function ungroupSelected() {
+    if (!selected.size) { toast('Select cards first.'); return; }
+    const sel = [...selected];
+    groups = groups.map((g) => g.filter((id) => !selected.has(id))).filter((g) => g.length);
+    groups.push(sel);
+    selected.clear(); render();
+  }
+  function moveSelectedTo(gi) {
+    const sel = [...selected];
+    if (!sel.length) return;
+    groups = groups.map((g) => g.filter((id) => !selected.has(id)));
+    if (gi >= groups.length) groups.push([]);
+    groups[gi].push(...sel);
+    groups = groups.filter((g) => g.length);
+    selected.clear(); render();
+  }
+  function sortHand(by) {
+    const all = G.hands[0];
+    groups = [(by === 'rank' ? R.sortByRank(all) : R.sortCards(all)).map((c) => c.id)];
+    selected.clear(); render();
+  }
+  function autoGroup() {
+    groups = R.arrange(G.hands[0], humanWild()).map((g) => g.map((c) => c.id));
+    selected.clear(); render();
+  }
+  function moveCardTo(id, gi, beforeId) {
+    groups = groups.map((g) => g.filter((x) => x !== id));
+    if (gi >= groups.length) groups.push([]);
+    const g = groups[gi];
+    let at = beforeId == null ? g.length : g.indexOf(beforeId);
+    if (at < 0) at = g.length;
+    g.splice(at, 0, id);
+    groups = groups.filter((x) => x.length);
+    render();
+  }
+
+  // ---------- rendering ----------
+  function render() {
+    if (!G) return;
+    renderHeader(); renderOpps(); renderMid(); renderMsgActions(); renderBanner(); renderHand(); renderTools(); renderScore(); renderLog();
+  }
+  function modeName() { return G.cfg.mode === 'points' ? 'Points' : 'Elimination ' + R.poolLimit(G.cfg); }
+  function renderHeader() {
+    $('hdrInfo').textContent = `${G.cfg.players} players \u00b7 ${R.decksFor(G.cfg)} deck${R.decksFor(G.cfg) > 1 ? 's' : ''} \u00b7 ${G.cfg.jokerMode === 'closed' ? 'Closed' : 'Open'} joker \u00b7 ${modeName()}`;
+    $('modeLbl').textContent = modeName();
+  }
+  function statusText(p) {
+    if (G.eliminated[p]) return 'eliminated';
+    const st = G.status[p];
+    if (st === 'drop1') return 'dropped (20)';
+    if (st === 'drop2') return 'dropped (40)';
+    if (st === 'wrong') return 'wrong show';
+    if (st === 'out') return 'out';
+    if (G.phase === 'dealOver' || G.phase === 'gameOver') return G.result && G.result.winner === p ? 'won' : '';
+    return G.turn === p ? 'thinking\u2026' : '';
+  }
+  function renderOpps() {
+    const el = $('opps'); el.innerHTML = '';
+    for (let p = 1; p < G.cfg.players; p++) {
+      const d = document.createElement('div');
+      const playing = G.phase === 'draw' || G.phase === 'discard';
+      d.className = 'opp' + (G.turn === p && playing ? ' turn' : '') + (G.eliminated[p] ? ' elim' : '') + (lastBot === p && G.lastActor === p && !(G.turn === p && playing) ? ' acted' : '');
+      const n = G.hands[p].length;
+      let backs = '';
+      for (let i = 0; i < Math.min(n, 13); i++) backs += '<div class="back"></div>';
+      const kj = G.cfg.jokerMode === 'closed' && G.known[p] && G.phase !== 'dealOver' ? ' \u00b7 knows joker' : '';
+      d.innerHTML = `<div class="nm">${esc(G.names[p])}${G.dealer === p ? ' (dealer)' : ''}${G.turn === p && (G.phase === 'draw' || G.phase === 'discard') ? '<span id="turnChip">TURN</span>' : lastBot === p && G.lastActor === p ? '<span id="turnChip" style="background:#cfe6ff">LAST</span>' : ''}</div><div class="sc">Total ${G.scores[p]}${R.poolLimit(G.cfg) ? ' / ' + R.poolLimit(G.cfg) : ''}</div><div class="backs">${backs}</div><div class="st">${esc(statusText(p))}${kj}</div>`;
+      el.appendChild(d);
+    }
+  }
+  function renderMid() {
+    const canDraw = humanTurn() && G.phase === 'draw';
+    const ss = $('stockSlot'); ss.innerHTML = '';
+    ss.classList.toggle('canDraw', canDraw && G.stock.length > 0);
+    if (G.stock.length) ss.appendChild(cardEl(null)); else ss.textContent = '';
+    $('stockN').textContent = `${G.stock.length} cards`;
+    const ds = $('discSlot'); ds.innerHTML = '';
+    const top = R.topDiscard(G);
+    const canTake = canDraw && R.canTakeDiscard(G, 0);
+    ds.classList.toggle('canDraw', canTake);
+    if (top) ds.appendChild(cardEl(top, { wild: isWildCard(top, humanWild()) }));
+    ds.classList.toggle('lastDisc', !!top);
+    if (top && G.lastActor != null) $('discN').textContent = 'last by ' + G.names[G.lastActor];
+    else $('discN').textContent = G.discard.length ? `${G.discard.length} card${G.discard.length > 1 ? 's' : ''}` : 'empty';
+    const js = $('jokerSlot'); js.innerHTML = '';
+    const know = R.knowsJoker(G, 0);
+    if (know) {
+      const c = cardEl(G.cut); c.classList.add('wild'); js.appendChild(c);
+      $('jokerSub').textContent = G.cut.pj ? 'printed joker cut: aces are wild' : 'all ' + R.RANKS[G.cut.r - 1] + 's are wild';
+      $('jokerLbl').textContent = 'Wild joker';
+    } else {
+      js.appendChild(cardEl(null));
+      $('jokerLbl').textContent = 'Closed joker';
+      $('jokerSub').textContent = 'revealed when you make a pure sequence';
+    }
+  }
+  function btn(label, fn, cls, disabled) {
+    const b = document.createElement('button');
+    b.textContent = label; if (cls) b.className = cls; b.disabled = !!disabled;
+    b.onclick = fn; return b;
+  }
+  function renderBanner() {
+    const b = $('banner');
+    if (!paused) { b.classList.add('hidden'); b.innerHTML = ''; return; }
+    b.classList.remove('hidden');
+    const nm = G.names[paused.seat];
+    const rest = paused.text.startsWith(nm + ' ') ? paused.text.slice(nm.length + 1) : paused.text;
+    b.innerHTML = '<div class="btext"><span class="bwho">' + esc(nm) + '</span> ' + esc(rest) + '</div>';
+    const nb = document.createElement('button');
+    nb.className = 'primary nextbtn'; nb.id = 'btnNext'; nb.textContent = 'Next \u25b6';
+    nb.onclick = nextStep;
+    b.appendChild(nb);
+  }
+  function renderMsgActions() {
+    const m = $('msg'), a = $('actions'); a.innerHTML = '';
+    const me = G.status[0];
+    if (paused) { m.textContent = 'Tap Next to continue.'; return; }
+    if (G.phase === 'gameOver') {
+      m.innerHTML = G.winner === 0 ? '<b>You won the game!</b>' : `<b>${esc(G.names[G.winner])} won the game.</b>`;
+      a.appendChild(btn('Show result', showResult, ''));
+      a.appendChild(btn('New game', () => openStart(), 'primary'));
+      return;
+    }
+    if (G.phase === 'dealOver') {
+      const r = G.result;
+      m.innerHTML = r.winner === 0 ? '<b>You won this deal!</b>' : r.winner > 0 ? `<b>${esc(G.names[r.winner])} won this deal.</b>` : 'Deal over.';
+      a.appendChild(btn('Show result', showResult, ''));
+      a.appendChild(btn('Next deal', nextDeal, 'primary'));
+      return;
+    }
+    if (me !== 'playing') {
+      m.textContent = me === 'wrong' ? 'Wrong declaration. You are out of this deal; the others play on.' : 'You dropped. Waiting for the deal to finish\u2026';
+      return;
+    }
+    if (G.turn !== 0) { m.textContent = `${G.names[G.turn]} is playing\u2026`; return; }
+    if (G.phase === 'draw') {
+      m.innerHTML = '<b>Your turn:</b> tap the stock or the discard pile to draw.';
+      a.appendChild(btn('Draw from stock', () => doDraw('stock'), 'primary'));
+      a.appendChild(btn('Pick up discard', () => doDraw('discard'), '', !R.canTakeDiscard(G, 0)));
+    } else {
+      m.innerHTML = '<b>Your turn:</b> select one card and tap Discard, or Declare if your 13 other cards are valid.';
+      a.appendChild(btn('Discard', doDiscard, 'primary', selected.size !== 1));
+      a.appendChild(btn('Declare', doDeclare, '', selected.size !== 1));
+    }
+    if (R.canDrop(G, 0)) {
+      const kind = R.dropKind(G, 0);
+      a.appendChild(btn(`Drop (${kind === 'first' ? G.cfg.firstDrop : G.cfg.middleDrop})`, doDrop, 'danger'));
+    }
+  }
+  function groupTag(ids) {
+    if (ids.length < 3) return ['loose', ''];
+    const t = R.meldType(ids.map(cardById), humanWild());
+    if (t === 'pure') return ['pure', 'Pure sequence'];
+    if (t === 'seq') return ['seq', 'Sequence'];
+    if (t === 'set') return ['set', 'Set'];
+    return [groups.length > 1 ? 'invalid' : 'loose', groups.length > 1 ? 'Invalid' : 'Ungrouped'];
+  }
+  function renderHand() {
+    const box = $('groups'); box.innerHTML = '';
+    const w = humanWild();
+    const n = G.hands[0].length;
+    groups.forEach((g, gi) => {
+      const d = document.createElement('div');
+      d.className = 'grp'; d.dataset.gi = gi;
+      const cs = document.createElement('div'); cs.className = 'cards';
+      g.forEach((id) => {
+        const c = cardById(id);
+        const el = cardEl(c, { wild: isWildCard(c, w) });
+        if (selected.has(id)) el.classList.add('sel');
+        if (G.drawn && G.phase === 'discard' && G.turn === 0 && G.drawn.card.id === id) el.classList.add('drawn');
+        el.dataset.gi = gi;
+        attachCardPointer(el, id);
+        cs.appendChild(el);
+      });
+      d.appendChild(cs);
+      const [cls, txt] = groupTag(g);
+      const tag = document.createElement('div'); tag.className = 'tag ' + cls; tag.textContent = txt;
+      if (!txt) tag.style.visibility = 'hidden';
+      d.appendChild(tag);
+      if (selected.size && !g.every((id) => selected.has(id))) {
+        const mv = document.createElement('button'); mv.className = 'small'; mv.textContent = 'Move here'; mv.style.minHeight = '34px'; mv.style.fontSize = '12px';
+        mv.onclick = () => moveSelectedTo(gi);
+        d.appendChild(mv);
+      }
+      box.appendChild(d);
+    });
+    if (selected.size) {
+      const d = document.createElement('div'); d.className = 'grp sel-target';
+      d.style.minWidth = '80px'; d.style.minHeight = '60px'; d.style.justifyContent = 'center';
+      const mv = document.createElement('button'); mv.className = 'small'; mv.textContent = 'Move to new group';
+      mv.onclick = () => moveSelectedTo(groups.length);
+      d.appendChild(mv); box.appendChild(d);
+    }
+    let info = `Your hand: ${n} card${n === 1 ? '' : 's'}`;
+    if (G.status[0] !== 'playing') info = 'Your hand';
+    // points estimate
+    const pts = R.scoreHand(G.hands[0].slice(0, 14), w).points;
+    $('handInfo').textContent = info + (G.status[0] === 'playing' && n ? ` \u00b7 count if you lost now: ${pts}` : '');
+    const lim = R.poolLimit(G.cfg);
+    $('handInfo').textContent += ` \u00b7 your total ${G.scores[0]}${lim ? ' / ' + lim : ''}` + (G.eliminated[0] ? ' (eliminated)' : '') + (humanTurn() ? ' \u00b7 YOUR TURN' : '');
+    $('handWrap').classList.toggle('turn', humanTurn());
+    $('selInfo').textContent = selected.size ? `${selected.size} selected` : '';
+  }
+  function renderTools() {
+    const t = $('tools'); t.innerHTML = '';
+    const has = G.hands[0].length > 0;
+    t.appendChild(btn('Group selected', groupSelected, 'small', !selected.size));
+    t.appendChild(btn('Ungroup selected', ungroupSelected, 'small', !selected.size));
+    t.appendChild(btn('Sort by suit', () => sortHand('suit'), 'small', !has));
+    t.appendChild(btn('Sort by rank', () => sortHand('rank'), 'small', !has));
+    t.appendChild(btn('Auto group', autoGroup, 'small', !has));
+  }
+  function renderScore() {
+    const el = $('score');
+    let h = '<table class="sb"><tr><th>Deal</th>' + G.names.map((n, p) => `<th class="${G.eliminated[p] ? 'out' : ''}">${esc(n)}</th>`).join('') + '</tr>';
+    G.dealScores.forEach((r) => {
+      h += `<tr><td>${r.dealNo}</td>` + G.names.map((_, p) => `<td class="${p === 0 ? 'you' : ''}">${r.points[p]}${r.winner === p ? ' \u2713' : ''}</td>`).join('') + '</tr>';
+    });
+    h += '<tr class="tot"><td>Total</td>' + G.scores.map((s, p) => `<td class="${G.eliminated[p] ? 'out' : ''}">${s}</td>`).join('') + '</tr></table>';
+    const lim = R.poolLimit(G.cfg);
+    if (lim) h += `<div style="font-size:12px;color:#555;margin-top:6px">Max score: ${lim}. A player whose total goes over ${lim} is out (struck through). \u2713 = won the deal.</div>`;
+    else h += '<div style="font-size:12px;color:#555;margin-top:6px">Points rummy: lower is better. \u2713 = won the deal.</div>';
+    el.innerHTML = h;
+  }
+  function renderLog() {
+    const el = $('log');
+    el.innerHTML = G.log.map((l) => `<div class="${/^Deal \d+:/.test(l) ? 'deal' : ''}">${esc(l)}</div>`).join('');
+    el.scrollTop = el.scrollHeight;
+  }
+
+  // ---------- tap + drag (pointer events work for mouse and touch) ----------
+  function attachCardPointer(el, id) {
+    const onDown = (e) => {
+      if (e.button != null && e.button !== 0) return;
+      if (activePointer != null && Date.now() - activePointerAt < 1500 && e.pointerId !== activePointer) return; // ignore a second finger while one is down
+      activePointerAt = Date.now();
+      activePointer = e.pointerId;
+      try { el.setPointerCapture(e.pointerId); } catch (err) {}
+      const startX = e.clientX, startY = e.clientY;
+      let dragging = false;
+      const ghost = $('dragGhost');
+      const move = (ev) => {
+        const dx = ev.clientX - startX, dy = ev.clientY - startY;
+        if (!dragging && Math.hypot(dx, dy) > 9) {
+          dragging = true;
+          ghost.innerHTML = ''; ghost.appendChild(cardEl(cardById(id)));
+          ghost.style.display = 'block';
+          el.classList.add('ghost');
+        }
+        if (dragging) {
+          ev.preventDefault();
+          ghost.style.left = (ev.clientX - 26) + 'px';
+          ghost.style.top = (ev.clientY - 40) + 'px';
+        }
+      };
+      const up = (ev) => {
+        if (activePointer != null && ev.pointerId !== activePointer) return;
+        activePointer = null;
+        document.removeEventListener('pointermove', move);
+        document.removeEventListener('pointerup', up);
+        document.removeEventListener('pointercancel', up);
+        if (!dragging) {
+          if (selected.has(id)) selected.delete(id); else selected.add(id);
+          render();
+          return;
+        }
+        ghost.style.display = 'none';
+        el.classList.remove('ghost');
+        const tgt = document.elementFromPoint(ev.clientX, ev.clientY);
+        if (!tgt) { render(); return; }
+        const cardT = tgt.closest('#groups .card');
+        if (cardT && +cardT.dataset.id === id) {
+          // released on the same card: treat as a tap (select/deselect), not a move
+          if (selected.has(id)) selected.delete(id); else selected.add(id);
+          el.classList.remove('ghost');
+          render();
+          return;
+        }
+        const grpT = tgt.closest('#groups .grp');
+        if (cardT && +cardT.dataset.id !== id) {
+          const r = cardT.getBoundingClientRect();
+          const after = ev.clientX > r.left + r.width / 2;
+          const gi = +cardT.dataset.gi;
+          const g = groups[gi];
+          let idx = g.indexOf(+cardT.dataset.id);
+          if (after) idx++;
+          const beforeId = idx < g.length ? g[idx] : null;
+          moveCardTo(id, gi, beforeId === id ? null : beforeId);
+        } else if (grpT && grpT.dataset.gi != null) {
+          moveCardTo(id, +grpT.dataset.gi, null);
+        } else if (tgt.closest('#groups')) {
+          moveCardTo(id, groups.length, null);
+        } else render();
+      };
+      if (window.PointerEvent) {
+        document.addEventListener('pointermove', move, { passive: false });
+        document.addEventListener('pointerup', up);
+        document.addEventListener('pointercancel', up);
+      } else {
+        legacyMove = (ev) => move(mkL(ev)); legacyUp = (ev) => { up(mkL(ev)); legacyOff(); };
+        document.addEventListener('touchmove', legacyMove, { passive: false });
+        document.addEventListener('touchend', legacyUp);
+        document.addEventListener('touchcancel', legacyUp);
+        document.addEventListener('mousemove', legacyMove);
+        document.addEventListener('mouseup', legacyUp);
+      }
+    };
+    if (window.PointerEvent) el.addEventListener('pointerdown', onDown);
+    else {
+      // Older browsers without Pointer Events (iPad Safari before iOS 13): use touch/mouse events.
+      const mk = (ev) => { const t = ev.changedTouches ? ev.changedTouches[0] : ev; return { pointerId: 1, button: ev.button || 0, clientX: t.clientX, clientY: t.clientY, preventDefault: () => ev.preventDefault() }; };
+      el.addEventListener('touchstart', (ev) => { ev.preventDefault(); onDown(mk(ev)); }, { passive: false });
+      el.addEventListener('mousedown', (ev) => onDown(mk(ev)));
+    }
+
+  }
+
+  // ---------- dialogs ----------
+  function confirmDlg(title, html, okText, onOk, danger, cancelText) {
+    const d = $('confDlg');
+    $('confBody').innerHTML = `<h2>${esc(title)}</h2><p>${html}</p><div class="row"><button id="cfNo">${esc(cancelText || 'Cancel')}</button><button id="cfYes" class="${danger ? 'danger' : 'primary'}">${esc(okText)}</button></div>`;
+    $('cfNo').onclick = () => d.close();
+    $('cfYes').onclick = () => { d.close(); onOk(); };
+    d.showModal();
+  }
+  function showResult() {
+    if (!G.result) return;
+    const r = G.result;
+    const d = $('resDlg');
+    let h = `<h2>Deal ${r.dealNo} result</h2>`;
+    h += r.winner >= 0 ? `<p><b>${r.winner === 0 ? 'You' : esc(G.names[r.winner])}</b> won the deal${r.how === 'others out' ? ' (everyone else dropped or went out)' : ''}.</p>` : '<p>No winner this deal.</p>';
+    h += '<table><tr><th>Player</th><th>Result</th><th>Points</th><th>Total</th></tr>';
+    G.names.forEach((n, p) => {
+      if (G.eliminated[p] && !r.points[p] && !(p in r.hands)) return;
+      const st = G.status[p];
+      let what = p === r.winner ? 'Won' : st === 'drop1' ? 'First drop' : st === 'drop2' ? 'Middle drop' : st === 'wrong' ? 'Wrong declaration' : 'Lost';
+      h += `<tr><td>${esc(n)}</td><td>${what}</td><td>${r.points[p]}</td><td>${G.scores[p]}${G.eliminated[p] ? ' (out)' : ''}</td></tr>`;
+    });
+    h += '</table>';
+    h += `<p style="font-size:13px;color:#555">Wild joker: <b>${esc(R.cardName(G.cut))}</b>${G.cut.pj ? ' (printed joker cut, so aces were wild)' : ''}</p>`;
+    G.names.forEach((n, p) => {
+      const hand = r.hands[p];
+      if (!hand || p === r.winner) return;
+      const arr = R.arrange(hand, G.wild);
+      h += `<div style="margin:6px 0"><b>${esc(n)}</b><div class="mini" style="justify-content:flex-start;gap:10px">` +
+        arr.map((g) => `<span style="display:inline-flex;gap:1px;padding:2px;border-radius:6px;background:#f1efe6">${g.map((c) => { const e = cardEl(c, { wild: R.isJoker(c, G.wild) }); return e.outerHTML; }).join('')}</span>`).join('') + '</div></div>';
+    });
+    const over = G.gameOver;
+    h += `<div class="row">${over ? '' : '<button class="primary" id="resNext">Next deal</button>'}<button id="resClose">${over ? 'Close' : 'Look at table'}</button>${over ? '<button class="primary" id="resNew">New game</button>' : ''}</div>`;
+    $('resBody').innerHTML = h;
+    if ($('resNext')) $('resNext').onclick = () => { d.close(); nextDeal(); };
+    if ($('resNew')) $('resNew').onclick = () => { d.close(); openStart(); };
+    $('resClose').onclick = () => d.close();
+    resultShown = r.dealNo;
+    if (!d.open) d.showModal();
+  }
+
+  // ---------- settings / start ----------
+  const OPTS = [
+    ['players', 'Players (including you)', [[2, '2'], [3, '3'], [4, '4'], [5, '5']]],
+    ['decks', 'Decks', [['auto', 'Auto: 1 deck for 2 players, 2 decks for 3\u20135'], [1, '1 deck'], [2, '2 decks']]],
+    ['jokersPerDeck', 'Printed jokers per deck', [[1, '1'], [2, '2']]],
+    ['jokerMode', 'Joker mode', [['open', 'Open joker (face up from the start)'], ['closed', 'Closed joker (hidden until you make a pure sequence)']]],
+    ['mode', 'Game type', [['elimination', 'Elimination (max score)'], ['points', 'Points rummy (deal by deal)']]],
+    ['maxScore', 'Max score (elimination)', [[300, '300'], [400, '400'], [500, '500'], [600, '600'], [700, '700'], [800, '800'], [900, '900'], [1000, '1000']]],
+    ['pace', 'Bot speed', [['step', 'Step (tap Next after each computer turn)'], ['slow', 'Slow'], ['normal', 'Normal'], ['fast', 'Fast']]]
+  ];
+  function optsHtml(c, prefix) {
+    return OPTS.map(([k, label, vals]) => `<label>${label}<select data-k="${k}" id="${prefix}${k}">` +
+      vals.map(([v, t]) => `<option value="${v}" ${String(c[k] == null ? (k === 'pace' ? 'step' : k === 'maxScore' ? 1000 : '') : c[k]) === String(v) ? 'selected' : ''}>${t}</option>`).join('') + '</select></label>').join('');
+  }
+  function readOpts(container, base) {
+    const out = Object.assign({}, base);
+    container.querySelectorAll('select[data-k]').forEach((s) => {
+      const k = s.dataset.k; let v = s.value;
+      if (['players', 'jokersPerDeck', 'maxScore'].includes(k) || (k === 'decks' && v !== 'auto')) v = +v;
+      out[k] = v;
+    });
+    return out;
+  }
+  let startPlayers = cfg.players || 2;
+  function openStart() {
+    clearTimeout(botTimer);
+    startPlayers = cfg.players || 2;
+    const pc = $('pcount'); pc.innerHTML = '';
+    for (let n = 2; n <= 5; n++) {
+      const b = document.createElement('button'); b.textContent = n; b.dataset.n = n;
+      b.className = n === startPlayers ? 'on' : '';
+      b.onclick = () => { startPlayers = n; [...pc.children].forEach((x) => x.classList.toggle('on', +x.dataset.n === n)); syncStartSel(); };
+      pc.appendChild(b);
+    }
+    $('startOpts').innerHTML = optsHtml(cfg, 'st_');
+    $('startOv').classList.remove('hidden');
+  }
+  function syncStartSel() { const s = $('st_players'); if (s) s.value = startPlayers; }
+  let lastStart = 0;
+  function startPressed(e) {
+    if (e && e.type === 'touchend') e.preventDefault();
+    const now = Date.now(); if (now - lastStart < 700) return; lastStart = now;
+    cfg = readOpts($('startOpts'), cfg);
+    cfg.players = startPlayers;
+    store.set(cfg);
+    $('startOv').classList.add('hidden');
+    newGame();
+  }
+  $('startGo').onclick = startPressed;
+  $('startGo').addEventListener('touchend', startPressed, { passive: false });
+  $('startOpts').addEventListener('change', (e) => {
+    if (e.target.dataset.k === 'players') { startPlayers = +e.target.value; [...$('pcount').children].forEach((x) => x.classList.toggle('on', +x.dataset.n === startPlayers)); }
+  });
+  $('btnNew').onclick = () => openStart();
+  $('btnSettings').onclick = () => { $('setBody').innerHTML = optsHtml(cfg, 'se_'); $('setDlg').showModal(); };
+  $('setCancel').onclick = () => $('setDlg').close();
+  $('setApply').onclick = () => { cfg = readOpts($('setBody'), cfg); store.set(cfg); $('setDlg').close(); $('startOv').classList.add('hidden'); newGame(); };
+
+  const HELP = `
+<h2>How to play Indian Rummy (13 cards)</h2>
+<p><b>Goal.</b> Arrange your 13 cards into valid groups: sequences and sets. The first player to do so declares and wins the deal; everyone else scores penalty points.</p>
+<p><b>The deal.</b> Each player gets 13 cards. One deck plus printed jokers is used for 2 players, two decks plus printed jokers for 3\u20135 players (you can change this in Settings). A card is cut at random to be the <b>wild joker</b>: every card of that rank is a joker for the deal. If a printed joker is cut, aces are wild. The rest of the cards form the face-down <b>stock</b>; the <b>discard pile</b> starts empty.</p>
+<p><b>Jokers.</b> Printed jokers and wild-rank cards can stand for any card in a set or an impure sequence, but not in a pure sequence. A wild-rank card used as its own rank and suit (for example 7\u2665 in 6\u2665 7\u2665 8\u2665 when 7s are wild) still counts as a natural card, so that sequence is pure. Jokers score 0.</p>
+<p><b>Open joker and closed joker.</b> With the <b>Open joker</b> (default) the cut card lies face up and everyone knows the wild rank from the start. With the <b>Closed joker</b> the cut card stays face down. A player learns it only after their own cards contain a pure sequence; until then, for that player, the wild-rank cards are ordinary cards and only the printed jokers are jokers. Each player is judged separately, so one player may know the joker while another does not. Once you know it, it stays known for the rest of the deal. The joker is shown to everyone when the deal ends. (Closed-joker is a house variant and details differ between groups; see the notes at the end.)</p>
+<p><b>Your turn.</b> Draw one card from the stock or from the top of the discard pile, then discard one card face up. You cannot pick up a joker from the discard pile. If the stock runs out, the discard pile (except its top card) is reshuffled into a new stock.</p>
+<p><b>Groups.</b></p>
+<ul>
+<li><b>Pure sequence:</b> 3 or more cards in a row of the same suit, with no joker. Example: 5\u2665 6\u2665 7\u2665.</li>
+<li><b>Sequence (impure):</b> a run of the same suit that uses one or more jokers. Example: 5\u2660 6\u2660 Joker 8\u2660.</li>
+<li><b>Set:</b> 3 or 4 cards of the same rank in different suits; jokers allowed. Example: 9\u2660 9\u2665 9\u2663. Two cards of the same suit cannot be in one set.</li>
+<li>The ace can be low (A 2 3) or high (Q K A), but K A 2 is not a sequence.</li>
+</ul>
+<p><b>Declaring.</b> After drawing (you hold 14 cards), select the card you want to discard to the finish slot and tap <b>Declare</b>. The other 13 cards, as you have grouped them, must all be in valid groups, with at least two sequences, and at least one of them pure. Use <b>Auto group</b> or arrange them yourself. A declaration that is not valid is a <b>wrong declaration: 80 points</b>, and you are out of that deal.</p>
+<p><b>Dropping.</b> Tap <b>Drop</b> to leave the deal. A <b>first drop</b> (before you have drawn any card in the deal) costs 20 points; a <b>middle drop</b> (after that) costs 40. You cannot drop after picking up a card from the discard pile.</p>
+<p><b>Scoring.</b> The winner scores 0. Each other player scores the value of the cards not in valid groups: aces and face cards count 10, number cards their value, jokers 0, with a maximum of 80. If you have no pure sequence, all your cards count. If you have a pure sequence but fewer than two sequences, only your pure sequences are free; sets and impure sequences count. With a pure sequence and a second sequence, all valid groups are free.</p>
+<p><b>Pool 101 / 201.</b> Points add up from deal to deal. A player who reaches 101 (or 201) is out, and the last player left wins.</p>
+<p><b>Controls.</b> Tap cards to select them. <b>Group selected</b> puts the selected cards into a new group, and <b>Move here</b> moves them into an existing group. You can also drag a card to another place. Each group shows whether it is a pure sequence, a sequence, a set, or invalid. Sort by suit or rank, or use Auto group.</p>
+<p style="font-size:13px;color:#555"><b>Rule notes.</b> Sources differ on some details, so these choices were made: a first drop means before your own first draw of the deal (some tables say before anyone has drawn); dropping is not allowed after taking a discard; a joker on top of the discard pile cannot be picked up; a wrong declaration puts you out of the deal with 80 points while the others continue (in two-player games the other player wins). For closed joker, some groups reveal the joker to everyone once any player has a pure sequence, and some reveal it only at the show; here it is revealed to each player separately when that player has a pure sequence.</p>
+<div class="row"><button class="primary" id="helpClose">Got it</button></div>`;
+  function openHelp() { $('helpBody').innerHTML = HELP; $('helpClose').onclick = () => $('helpDlg').close(); $('helpDlg').showModal(); }
+  $('btnHelp').onclick = openHelp;
+  $('startHelp').onclick = openHelp;
+
+  $('stockSlot').onclick = () => doDraw('stock');
+  $('discSlot').onclick = () => doDraw('discard');
+
+
+  // Test hook: stack the current deal. spec = { hands: [["5H","6H",...], ...], cut: "9D", stock: [...] (top last), discard: [...] }
+  // Card codes: rank+suit ("10S", "AH"), "PJ" = printed joker. Duplicates are taken from the second deck when present.
+  window.__rummyStack = (spec) => {
+    const pool = G.allCards.slice();
+    const take = (code) => {
+      const i = pool.findIndex((c) => (c.pj ? 'PJ' : R.RANKS[c.r - 1] + c.s) === code);
+      if (i < 0) throw new Error('card not available: ' + code);
+      return pool.splice(i, 1)[0];
+    };
+    const hands = G.names.map(() => []);
+    spec.hands.forEach((h, p) => { hands[p] = h.map(take); });
+    const cut = take(spec.cut);
+    const disc = (spec.discard || []).map(take);
+    const rest = (spec.stock || []).map(take);
+    const stock = pool.concat(rest); // remaining cards at bottom, listed stock cards on top (last = top)
+    G.hands = hands.map((h) => R.sortCards(h));
+    G.cut = cut; G.wild = cut.pj ? 1 : cut.r;
+    G.stock = stock; G.discard = disc;
+    G.known = G.names.map(() => false);
+    G.names.forEach((_, i) => { if (!G.eliminated[i]) R.updateKnown(G, i); });
+    groups = []; selected = new Set();
+    syncGroups(true); render();
+    return true;
+  };
+  window.__rummy = () => G;
+  window.__rummyUI = () => ({ groups, selected: [...selected] });
+  window.__rummyNew = (c, seed) => { cfg = Object.assign(cfg, c || {}); $('startOv').classList.add('hidden'); newGame(seed); };
+  window.__R = R;
+
+  // boot
+  G = R.newGame(cfg, undefined);
+  R.startDeal(G);
+  syncGroups(true);
+  render();
+  openStart();
+})();
+} catch (err) { if (window.__showErr) window.__showErr((err && err.message) || err); else throw err; }
+</script>
+</body>
+</html>
